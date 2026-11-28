@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam shadowing false
+skinparam stateBackgroundColor #FFF7F7
+skinparam stateBorderColor #991B1B
+skinparam ArrowColor #7F1D1D
+skinparam NoteBackgroundColor #F7E3E3
+skinparam NoteBorderColor #7F1D1D
+skinparam wrapWidth 180
+title 结果审核状态图
+[*] --> 草稿 : 模型生成或人工保存
+草稿 --> 待审核 : 提交审核
+待审核 --> 已通过 : 审核通过
+待审核 --> 已驳回 : 审核驳回
+已驳回 --> 草稿 : 编辑并保存
+已驳回 --> 待审核 : 重新提交
+已通过 --> [*] : 结果锁定
+note right of 已通过 : 审核通过后结果不可继续修改
+note right of 已驳回 : 复核意见随结果返回巡检员
+@enduml

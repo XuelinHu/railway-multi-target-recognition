@@ -23,6 +23,27 @@ def _register_student(client: TestClient, username: str = "student001") -> dict:
     return response.json()["data"]
 
 
+def test_development_account_picker_is_opt_in_and_tracks_users(monkeypatch, tmp_path):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+pysqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("DEV_ACCOUNT_PICKER_ENABLED", "true")
+    get_settings.cache_clear()
+    get_store.cache_clear()
+    client = TestClient(create_app())
+    _register_student(client, "first-user")
+    _register_student(client, "second-user")
+    response = TestClient(create_app()).get("/api/auth/dev-accounts")
+    assert response.status_code == 200
+    accounts = response.json()["data"]
+    assert [item["username"] for item in accounts] == ["first-user", "second-user"]
+    assert all(set(item) == {"username", "displayName", "role", "isActive"} for item in accounts)
+    monkeypatch.setenv("DEV_ACCOUNT_PICKER_ENABLED", "false")
+    get_settings.cache_clear()
+    assert TestClient(create_app()).get("/api/auth/dev-accounts").status_code == 404
+    get_settings.cache_clear()
+    get_store.cache_clear()
+
+
 def test_upload_detect_edit_and_export(monkeypatch, tmp_path):
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("DATABASE_URL", f"sqlite+pysqlite:///{tmp_path / 'test.db'}")

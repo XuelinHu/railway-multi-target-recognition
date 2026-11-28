@@ -1,0 +1,83 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #7F1D1D
+skinparam classBackgroundColor #FFF7F7
+skinparam classBorderColor #991B1B
+skinparam classAttributeIconSize 0
+skinparam wrapWidth 220
+title 标注业务数据模型图
+entity "用户" as app_user {
+  * 用户标识 : PK
+  --
+  登录账号
+  显示名称
+  密码摘要
+  角色
+  是否启用
+  创建时间
+  更新时间
+}
+entity "图片资产" as image_asset {
+  * 图片标识 : PK
+  --
+  原始文件名
+  存储文件名
+  访问地址
+  存储路径
+  文件类型
+  文件大小
+  图片宽度
+  图片高度
+  上传用户 : FK
+  创建时间
+}
+entity "识别任务" as image_task {
+  * 任务标识 : PK
+  --
+  图片标识 : FK
+  任务类型
+  任务状态
+  用户标识 : FK
+  会话标识
+  创建时间
+  更新时间
+}
+entity "识别结果" as image_task_result {
+  * 结果标识 : PK
+  --
+  任务标识 : FK
+  图片标识 : FK
+  任务类型
+  结果状态
+  结果数据
+  标注数据
+  描述文本
+  审核状态
+  提交人 : FK
+  审核人 : FK
+  更新时间
+}
+entity "结果版本" as image_task_result_version {
+  * 版本标识 : PK
+  --
+  结果标识 : FK
+  任务标识 : FK
+  图片标识 : FK
+  版本号
+  来源
+  模型标识
+  结果数据
+  标注数据
+  描述文本
+  创建时间
+}
+app_user ||--o{ image_asset : 上传
+app_user ||--o{ image_task : 发起
+image_asset ||--o{ image_task : 对应
+image_task ||--o{ image_task_result : 产生
+image_task_result ||--o{ image_task_result_version : 保存版本
+@enduml

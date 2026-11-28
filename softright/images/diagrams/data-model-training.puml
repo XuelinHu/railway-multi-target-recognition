@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #7F1D1D
+skinparam classBackgroundColor #FFF7F7
+skinparam classBorderColor #991B1B
+skinparam classAttributeIconSize 0
+skinparam wrapWidth 220
+title 训练数据模型图
+entity "训练任务" as training_task {
+  * 训练标识 : PK
+  --
+  名称
+  任务类型
+  基础模型
+  状态
+  训练集图片
+  验证集图片
+  训练轮数
+  批量大小
+  输入尺寸
+  最佳模型路径
+  创建时间
+}
+entity "训练指标" as training_metric {
+  * 指标标识 : PK
+  --
+  训练标识 : FK
+  轮次
+  总轮数
+  训练损失
+  验证损失
+  精确率
+  召回率
+  平均精度
+  学习率
+  创建时间
+}
+training_task ||--o{ training_metric : 记录
+@enduml

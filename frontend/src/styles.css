@@ -2297,7 +2297,8 @@ button.active {
   font-weight: 600;
 }
 
-.auth-form input {
+.auth-form input,
+.auth-form select {
   width: 100%;
   min-width: 0;
   height: 42px;
@@ -2308,7 +2309,8 @@ button.active {
   background: #ffffff;
 }
 
-.auth-form input:focus {
+.auth-form input:focus,
+.auth-form select:focus {
   border-color: #1769aa;
   outline: 2px solid rgba(23, 105, 170, 0.14);
 }

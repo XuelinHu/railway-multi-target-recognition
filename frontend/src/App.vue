@@ -46,6 +46,7 @@ import SopMonitoringPage from "./components/SopMonitoringPage.vue";
 import {
   ApiRequestError,
   type AuthUser,
+  type DevelopmentAccount,
   type ImageAsset,
   type ImageReviewStatus,
   type ImageTaskResult,
@@ -76,6 +77,7 @@ import {
   listLocalModels,
   listLabels,
   listUsers,
+  listDevelopmentAccounts,
   listTaskResultVersions,
   listVideoCaptionBatches,
   listVideoCaptionFrames,
@@ -189,6 +191,7 @@ const poseSkeletonPairs = [
 ];
 
 const currentPage = ref<PageMode>("workspace");
+const imageStudioUrl = `http://${window.location.hostname}:4050/`;
 const currentTaskType = ref<ImageTaskType>("detection");
 const selectedModelByTask = reactive<Record<ImageTaskType, string>>({
   detection: "yolo11n",
@@ -264,6 +267,8 @@ const currentUser = ref<AuthUser | null>(null);
 const authReady = ref(false);
 const authMode = ref<AuthMode>("login");
 const authForm = reactive({ username: "", displayName: "", password: "" });
+const developmentAccounts = ref<DevelopmentAccount[]>([]);
+const developmentPickerEnabled = ref(false);
 const users = ref<AuthUser[]>([]);
 const trainingType = ref<TrainingTaskType>("detection");
 const trainingImages = ref<TrainingImage[]>([]);
@@ -484,7 +489,23 @@ onMounted(async () => {
   window.addEventListener("keydown", handleGlobalKeydown);
   uiLanguage.value = localStorage.getItem("railway-ui-language") === "en" ? "en" : "zh";
   await restoreLoginState();
+  await loadDevelopmentAccounts();
 });
+
+async function loadDevelopmentAccounts() {
+  try {
+    developmentAccounts.value = await listDevelopmentAccounts();
+    developmentPickerEnabled.value = true;
+  } catch {
+    developmentAccounts.value = [];
+    developmentPickerEnabled.value = false;
+  }
+}
+
+function selectDevelopmentAccount(event: Event) {
+  authForm.username = (event.target as HTMLSelectElement).value;
+  authForm.password = authForm.username ? "123123" : "";
+}
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", handleGlobalKeydown);
@@ -546,6 +567,8 @@ async function submitAuth() {
 
 function switchAuthMode(mode: AuthMode) {
   authMode.value = mode;
+  authForm.username = "";
+  authForm.password = "";
   errorDialog.value = "";
   message.value = "";
 }
@@ -557,7 +580,9 @@ async function signOut() {
     imageHistoryList.value = [];
     labels.value = [];
     for (const state of Object.values(taskStates)) Object.assign(state, createDefaultTaskState());
+    authForm.username = "";
     authForm.password = "";
+    await loadDevelopmentAccounts();
     message.value = "已退出登录";
   }, "退出登录失败");
 }
@@ -2258,7 +2283,7 @@ function reviewStatusText(status: ImageReviewStatus) {
         </div>
       </div>
       <div class="topbar-actions">
-        <a :href="`http://${window.location.hostname}:4050/`" target="_blank" rel="noopener noreferrer" :title="uiText('AI 绘画', 'AI Image Studio')" :aria-label="uiText('AI 绘画', 'AI Image Studio')"><ImageIcon :size="17" /></a>
+        <a :href="imageStudioUrl" target="_blank" rel="noopener noreferrer" :title="uiText('AI 绘画', 'AI Image Studio')" :aria-label="uiText('AI 绘画', 'AI Image Studio')"><ImageIcon :size="17" /></a>
         <nav class="task-tabs" :aria-label="uiText('工作区', 'Workspace')">
           <button :class="{ active: currentPage === 'workspace' }" @click="setPage('workspace')"><Boxes :size="16" />{{ uiText("标注工作台", "Annotation Workspace") }}</button>
           <button :class="{ active: currentPage === 'videoCaptions' }" @click="setPage('videoCaptions')"><Film :size="16" />{{ uiText("视频解帧", "Video Frames") }}</button>
@@ -3110,6 +3135,15 @@ function reviewStatusText(status: ImageReviewStatus) {
       </div>
 
       <form class="auth-form" @submit.prevent="submitAuth">
+        <label v-if="authMode === 'login' && developmentPickerEnabled">
+          <span>{{ uiText("选择测试账号", "Choose a test account") }}</span>
+          <select :value="developmentAccounts.some((account) => account.username === authForm.username) ? authForm.username : ''" @change="selectDevelopmentAccount">
+            <option value="">{{ uiText("请选择账号", "Select an account") }}</option>
+            <option v-for="account in developmentAccounts" :key="account.username" :value="account.username" :disabled="!account.isActive">
+              {{ account.username }} · {{ account.displayName }} · {{ account.role }}{{ account.isActive ? '' : uiText('（已停用）', ' (inactive)') }}
+            </option>
+          </select>
+        </label>
         <label>
           <span>{{ uiText("学号或账号", "Student ID or username") }}</span>
           <input v-model="authForm.username" required minlength="3" maxlength="50" autocomplete="username" :placeholder="uiText('请输入学号或账号', 'Enter student ID or username')" />

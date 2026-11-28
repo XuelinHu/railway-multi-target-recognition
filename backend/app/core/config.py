@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     legacy_data_dir: Path = Path("./data")
     model_search_dirs: str = "/ds1/workspace/ai/railway-multi-target-recognition/backend,/ds1/workspace/ai/railway-multi-target-recognition/backend/models,/ds1/workspace/ai/DS-OCR2-3090-Runner/models,/ds1/workspace/ai/OralSEAChinese/models"
     database_url: str = "postgresql+psycopg://deipss:CHANGE_ME@127.0.0.1:5432/railway_recognition"
+    dev_account_picker_enabled: bool = False
     video_database_url: str = ""
     inference_backend: str = Field(default="mock", pattern="^(mock|ultralytics|tensorrt)$")
     model_path: str = ""

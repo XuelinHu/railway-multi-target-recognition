@@ -174,6 +174,8 @@ export type AuthUser = {
   role: string;
 };
 
+export type DevelopmentAccount = { username: string; displayName: string; role: string; isActive: boolean };
+
 export class ApiRequestError extends Error {
   constructor(
     message: string,
@@ -233,6 +235,10 @@ async function apiData<T>(path: string, options?: RequestInit): Promise<T> {
 
 export function getCurrentUser(): Promise<AuthUser | null> {
   return apiData<AuthUser | null>("/api/auth/me");
+}
+
+export function listDevelopmentAccounts(): Promise<DevelopmentAccount[]> {
+  return apiData<DevelopmentAccount[]>("/api/auth/dev-accounts");
 }
 
 export function login(data: { username: string; password: string }): Promise<AuthUser> {

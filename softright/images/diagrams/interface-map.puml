@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam shadowing false
+skinparam componentBackgroundColor #FFF7F7
+skinparam componentBorderColor #991B1B
+skinparam packageBackgroundColor #FDF2F2
+skinparam packageBorderColor #7F1D1D
+skinparam ArrowColor #7F1D1D
+skinparam wrapWidth 160
+skinparam nodesep 30
+skinparam ranksep 45
+title 接口关系图
+package "前端工作台" {
+  [标注工作台]
+  [视频与SOP监控]
+  [配置与训练]
+}
+package "业务接口层" {
+  [认证与用户接口]
+  [标注任务接口]
+  [视觉识别接口]
+  [视频与训练接口]
+}
+package "服务与数据层" {
+  [任务调度]
+  [视觉推理]
+  [抽帧与描述]
+  [业务数据库]
+  [视频数据库]
+}
+[标注工作台] --> [标注任务接口]
+[标注工作台] --> [视觉识别接口]
+[视频与SOP监控] --> [视频与训练接口]
+[配置与训练] --> [视频与训练接口]
+[认证与用户接口] --> [业务数据库]
+[标注任务接口] --> [任务调度]
+[视觉识别接口] --> [视觉推理]
+[视频与训练接口] --> [抽帧与描述]
+[任务调度] --> [视觉推理]
+[抽帧与描述] --> [视频数据库]
+@enduml

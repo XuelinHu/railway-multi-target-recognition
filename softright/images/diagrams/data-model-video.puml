@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #7F1D1D
+skinparam classBackgroundColor #FFF7F7
+skinparam classBorderColor #991B1B
+skinparam classAttributeIconSize 0
+skinparam wrapWidth 220
+title 视频数据模型图
+entity "视频批次" as video_caption_batch {
+  * 批次标识 : PK
+  --
+  批次名称
+  来源目录
+  输出目录
+  模型标识
+  提示词
+  抽帧间隔
+  状态
+  视频总数
+  帧总数
+  创建时间
+}
+entity "视频记录" as video_caption_video {
+  * 视频标识 : PK
+  --
+  批次标识 : FK
+  文件名
+  显示名称
+  关键词
+  源文件路径
+  帧目录
+  帧率
+  总帧数
+  时长
+  跳过相似帧数
+  状态
+}
+entity "视频帧" as video_caption_frame {
+  * 帧标识 : PK
+  --
+  批次标识 : FK
+  视频标识 : FK
+  帧序号
+  时间戳
+  图片路径
+  图片地址
+  中文描述
+  英文描述
+  人工描述
+  安全评分
+  状态
+  结果数据
+}
+video_caption_batch ||--o{ video_caption_video : 包含
+video_caption_video ||--o{ video_caption_frame : 抽帧
+@enduml

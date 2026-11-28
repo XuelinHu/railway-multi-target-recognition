@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 240
+skinparam ParticipantBackgroundColor #FFF7F7
+skinparam ParticipantBorderColor #991B1B
+skinparam ActorBackgroundColor #F7E3E3
+skinparam ActorBorderColor #7F1D1D
+skinparam DatabaseBackgroundColor #F7E3E3
+skinparam DatabaseBorderColor #7F1D1D
+skinparam ArrowColor #7F1D1D
+autonumber
+title 智能识别时序图
+actor "巡检员" as user
+participant "标注工作台" as web
+participant "认证与任务接口" as api
+participant "任务调度服务" as worker
+participant "视觉模型服务" as vision
+database "识别结果库" as db
+user -> web : 选择图片并发起识别
+web -> api : 提交识别请求
+api -> db : 写入排队任务
+worker -> vision : 领取任务并调用模型
+alt 模型执行成功
+  vision --> worker : 结构化识别结果
+  worker -> db : 保存结果与首个版本
+  api --> web : 返回可编辑草稿
+else 模型执行失败
+  vision --> worker : 返回失败原因
+  api --> web : 返回失败提示
+end
+web --> user : 展示结果或人工补录
+@enduml

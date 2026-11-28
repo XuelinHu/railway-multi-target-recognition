@@ -3,6 +3,7 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from app.core.dependencies import get_store
+from app.core.config import get_settings
 from app.core.security import hash_password, hash_session_token, new_session_token, verify_password
 from app.models.schemas import ApiResponse, AuthLoginRequest, AuthRegisterRequest, AuthUser, AuthUserRoleUpdateRequest, now_utc
 from app.repositories.postgres_store import PostgresStore
@@ -70,6 +71,16 @@ def login(
 def current_user(request: Request, store: PostgresStore = Depends(get_store)) -> ApiResponse:
     user = resolve_user(request, store)
     return ApiResponse(data=_user_payload(user) if user else None)
+
+
+@router.get("/dev-accounts", response_model=ApiResponse)
+def development_accounts(store: PostgresStore = Depends(get_store)) -> ApiResponse:
+    if not get_settings().dev_account_picker_enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+    return ApiResponse(data=[
+        {"username": user.username, "displayName": user.display_name, "role": user.role, "isActive": user.is_active}
+        for user in store.list_users()
+    ])
 
 
 @router.post("/logout", response_model=ApiResponse)
